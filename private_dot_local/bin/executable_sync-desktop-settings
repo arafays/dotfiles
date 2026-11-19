@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# sync-desktop-settings: make gsettings (GNOME + Cinnamon schemas) match the GTK
+# config, so GTK3/GTK4, libadwaita, portals and nemo all agree.
+# Source of truth: ~/.config/gtk-3.0/settings.ini (written by nwg-look / you)
+# and noctalia's light/dark mode. Run at niri startup; safe to run any time.
+set -u
+
+ini="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini"
+noctalia="${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/config.toml"
+
+get() { sed -n "s/^$1=//p" "$ini" 2>/dev/null | tail -n1; }
+
+theme=$(get gtk-theme-name)
+icons=$(get gtk-icon-theme-name)
+font=$(get gtk-font-name)
+cursor=$(get gtk-cursor-theme-name)
+cursor_size=$(get gtk-cursor-theme-size)
+prefer_dark=$(get gtk-application-prefer-dark-theme)
+
+# Monospace: whatever fontconfig actually resolves (keeps GTK and terminals consistent)
+mono_family=$(fc-match -f '%{family[0]}' monospace 2>/dev/null)
+font_size=${font##* }
+[[ $font_size =~ ^[0-9]+$ ]] || font_size=11
+mono=${mono_family:+"$mono_family $font_size"}
+
+# Light/dark: noctalia is the authority when present, else settings.ini
+mode=$(sed -n 's/^[[:space:]]*mode[[:space:]]*=[[:space:]]*"\(dark\|light\)".*/\1/p' "$noctalia" 2>/dev/null | head -n1)
+if [[ $mode == dark || ( -z $mode && $prefer_dark == 1 ) ]]; then scheme=prefer-dark
+elif [[ $mode == light ]]; then scheme=prefer-light
+else scheme=default; fi
+
+# Only write when the value differs (avoids needless dconf change signals)
+set_if() { # schema key value [string|raw]
+  local schema=$1 key=$2 val=$3 kind=${4:-string} want cur
+  [[ -n $val ]] || return 0
+  gsettings writable "$schema" "$key" >/dev/null 2>&1 || return 0
+  if [[ $kind == string ]]; then want="'$val'"; else want=$val; fi
+  cur=$(gsettings get "$schema" "$key" 2>/dev/null)
+  [[ $cur == "$want" ]] || gsettings set "$schema" "$key" "$val"
+}
+
+for schema in org.gnome.desktop.interface org.cinnamon.desktop.interface; do
+  set_if $schema gtk-theme "$theme"
+  set_if $schema icon-theme "$icons"
+  set_if $schema cursor-theme "$cursor"
+  set_if $schema cursor-size "$cursor_size" raw
+  set_if $schema font-name "$font"
+done
+set_if org.gnome.desktop.interface color-scheme "$scheme"
+set_if org.gnome.desktop.interface monospace-font-name "$mono"
+set_if org.gnome.desktop.interface document-font-name "$font"
+
+# nemo's "Open in Terminal" uses Cinnamon's default terminal
+set_if org.cinnamon.desktop.default-applications.terminal exec ghostty
+set_if org.cinnamon.desktop.default-applications.terminal exec-arg -e

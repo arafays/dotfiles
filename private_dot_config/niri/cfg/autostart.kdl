@@ -9,6 +9,9 @@
 // Noctalia v5 (native shell, Arch [extra] package)
 spawn-at-startup "noctalia"
 
+// Sync gsettings (GNOME + Cinnamon) with GTK settings.ini and noctalia's mode
+spawn-sh-at-startup "~/.local/bin/sync-desktop-settings"
+
 // Start gnome-keyring daemon for secret management
 spawn-at-startup "gnome-keyring-daemon" "--start" "--foreground" "--components=secrets,pkcs11,ssh"
 
