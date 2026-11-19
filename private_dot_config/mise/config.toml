@@ -9,13 +9,9 @@ usage = { version = "latest", auto_update = true }
 rtk = { version = "latest", auto_update = true }
 uv = { version = "latest", auto_update = true }
 "cargo:kdlfmt" = { version = "latest", auto_update = true }
-shellcheck = { version = "latest", auto_update = true }
-shfmt = { version = "latest", auto_update = true }
-playwright = { version = "latest", auto_update = true }
 
 "npm:neovim" = { version = "latest", auto_update = true }
 biome = { version = "latest", auto_update = true }
-"npm:prettier" = { version = "latest", auto_update = true }
 "npm:markdownlint-cli2" = { version = "latest", auto_update = true }
 "npm:vim-language-server" = { version = "latest", auto_update = true }
 "npm:yaml-language-server" = { version = "latest", auto_update = true }
@@ -23,14 +19,15 @@ biome = { version = "latest", auto_update = true }
 "npm:tripo-cli" = "latest"
 
 "github:dmtrKovalenko/bashka" = { version = "latest", auto_update = true }
-"npm:@opencode-ai/browser-control" = { version = "latest", auto_update = true }
 vercel = { version = "latest", allow_builds = ["esbuild"] }
 "npm:cf" = "latest"
 pitchfork = { version = "latest", workflow = "release.yml@refs/heads/main" }
 "npm:firebase-tools" = "latest"
 "cargo:cargo-fframes" = "latest"
+just = "latest"
 
 [settings]
+idiomatic_version_file_enable_tools = ["node"]
 
 [settings.self_update]
 auto = true
@@ -53,11 +50,22 @@ run = "mise upgrade node bun go java rust"
 
 [tasks."update:extensions"]
 description = "Update extensions explicitly"
-run = "codex update"
+run = "echo 'Updating extensions...' && mise run update:extensions:cli && mise run update:extensions:pi"
 
 [tasks."clean:preview"]
 description = "Preview unused mise versions without removing anything"
 run = "mise prune --dry-run"
+
+[tasks."clean:caches"]
+description = "Reclaim regenerable caches and mise versions no tracked config uses"
+run = [
+  "mise prune --yes",
+  "mise cache prune",
+  "aube store prune",
+  "aube cache prune",
+  "go clean -cache",
+  "uv cache clean",
+]
 
 [tasks.update-daily]
 description = "Update CLI/editor tools and Pi extensions (runtime updates remain manual)"

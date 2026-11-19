@@ -70,6 +70,16 @@ else
     set -gx BASH_ENV "$HOME/.config/bash/mise-env.bash"
 end
 
+# PATH: managed here instead of the universal fish_user_paths variable.
+fish_add_path -g $HOME/.local/bin $HOME/.opencode/bin
+set -l android_sdk $HOME/Android/Sdk
+if test -d $android_sdk
+    fish_add_path -g -a $android_sdk/platform-tools $android_sdk/emulator $android_sdk/cmdline-tools/latest/bin
+    # newest installed build-tools, so SDK updates don't break PATH
+    set -l build_tools (path filter -d $android_sdk/build-tools/* | sort -V | tail -n1)
+    test -n "$build_tools"; and fish_add_path -g -a $build_tools
+end
+
 # Let mise choose its paths, including custom shim directories and wrappers.
 if type -q mise
     if status is-interactive
@@ -79,12 +89,9 @@ if type -q mise
     end
 end
 
+# aube shims (node/npm/npx/pnpm/yarn). Shim-only, so it's safe for non-interactive shells too.
 if type -q aube
-    if status is-interactive
-        aube activate fish | source
-    else
-        aube activate fish --shims | source
-    end
+    aube activate fish | source
 end
 
 # === INTERACTIVE ===
@@ -126,7 +133,7 @@ if status is-interactive
         if type -q $helper
             set -gx aurhelper $helper
             alias un="$helper -Rns"
-            alias up="$helper -Syu --noconfirm"
+            alias up="$helper -Syu"
             alias look="$helper -Qs"
             alias search="$helper -Ss"
             alias pc="$helper -Sc"
@@ -234,7 +241,7 @@ if status is-interactive
         if rate-mirrors --save=$TMPFILE arch --max-delay=21600
             sudo mv $TMPFILE /etc/pacman.d/mirrorlist
             sudo paccache -rk3
-            test -n "$aurhelper"; and $aurhelper -Sc --aur --noconfirm; and $aurhelper -Syyu --noconfirm
+            test -n "$aurhelper"; and $aurhelper -Sc --aur --noconfirm; and $aurhelper -Syyu
         end
     end
 
@@ -258,7 +265,3 @@ if status is-interactive
 
     type -q zoxide; and zoxide init fish --cmd cd | source
 end
-
-# >>> grok installer >>>
-fish_add_path $HOME/.grok/bin
-# <<< grok installer <<<
