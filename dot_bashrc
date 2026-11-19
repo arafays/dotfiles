@@ -1,9 +1,5 @@
 # ~/.bashrc — interactive bash configuration
-# Non-interactive Bash uses the lightweight BASH_ENV file.
-
-if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/mise-env.bash" ]; then
-  . "${XDG_CONFIG_HOME:-$HOME/.config}/bash/mise-env.bash"
-fi
+# PATH and environment are inherited from the session (environment.d + login shell).
 
 # ---- history ----
 export HISTSIZE=50000
@@ -17,17 +13,6 @@ case $- in
 *i*) ;;
 *) return ;;
 esac
-
-# Safety net: if this shell was launched without .bash_profile, ensure
-# environment.d is loaded (XDG vars, editor, PATH, Android, mise, etc.).
-if [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/environment.d" ]; then
-  set -a
-  for _env_file in "${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/"*.conf; do
-    [ -f "$_env_file" ] && . "$_env_file"
-  done
-  set +a
-  unset _env_file
-fi
 
 # ---- mise ----
 if command -v mise >/dev/null 2>&1; then

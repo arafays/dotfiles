@@ -44,32 +44,6 @@ function fish_prompt
     set _pure_fresh_session false
 end
 
-# Import missing environment from systemd without replacing inherited project vars.
-# systemd already loads ~/.config/environment.d/*.conf at login.
-# After editing env.d files: systemctl --user daemon-reload
-for line in (systemctl --user show-environment 2>/dev/null)
-    set -l pair (string split --max 1 '=' -- $line)
-    set -l key $pair[1]
-    # Skip read-only or fish-managed variables
-    contains -- $key PWD SHLVL _ PATH; and continue
-    set -q $key; and continue
-    set -l val $pair[2]
-    # systemd wraps special chars in $'...' — strip the wrapper and unescape inner quotes
-    set -l _dollar_quote (printf '\x24\x27') # literal $'
-    if test (string sub -l 2 -- $val) = "$_dollar_quote"
-        set val (string sub -s 3 -- $val | string sub -e -1)
-        set val (string replace -a "\\'" "'" -- $val)
-    end
-    set -gx $key $val
-end
-
-# Child AI commands in Bash use a quiet startup file rather than .profile.
-if set -q XDG_CONFIG_HOME; and test -n "$XDG_CONFIG_HOME"
-    set -gx BASH_ENV "$XDG_CONFIG_HOME/bash/mise-env.bash"
-else
-    set -gx BASH_ENV "$HOME/.config/bash/mise-env.bash"
-end
-
 # PATH: managed here instead of the universal fish_user_paths variable.
 fish_add_path -g $HOME/.local/bin $HOME/.opencode/bin
 set -l android_sdk $HOME/Android/Sdk
@@ -92,6 +66,12 @@ end
 # aube shims (node/npm/npx/pnpm/yarn). Shim-only, so it's safe for non-interactive shells too.
 if type -q aube
     aube activate fish | source
+    # mise's hooks re-prepend its paths; re-assert aube after them (defined after mise, so runs after it)
+    function __aube_front --on-event fish_prompt --on-event fish_preexec --on-variable PWD
+        set -q AUBE_SHIM_DIR; or return
+        set -gx PATH $AUBE_SHIM_DIR (string match -v -- $AUBE_SHIM_DIR $PATH)
+    end
+    __aube_front
 end
 
 # === INTERACTIVE ===

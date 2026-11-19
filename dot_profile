@@ -1,52 +1,24 @@
 # ~/.profile — POSIX login shell environment
-# Sourced by sh, bash, and zsh (via .zshrc).
-# Fish imports missing session environment variables from systemd.
+# Sourced by sh, bash, zsh (via .zshrc), and by sddm before it starts the session.
 
-# System-wide profile
 [ -f /etc/profile ] && . /etc/profile
-
-# Mise shims and BASH_ENV for child Bash commands, without prompt hooks.
-if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/mise-env.bash" ]; then
-  . "${XDG_CONFIG_HOME:-$HOME/.config}/bash/mise-env.bash"
-fi
 
 # GPG TTY (not in environment.d — needs runtime tty)
 command -v tty >/dev/null 2>&1 && export GPG_TTY="$(tty 2>/dev/null)"
 
-# PATH — idempotent additions
-_append() {
-  case ":$PATH:" in *:"$1":*) ;; *) PATH="$PATH:$1" ;; esac
-}
+_prepend() { case ":$PATH:" in *:"$1":*) ;; *) PATH="$1${PATH:+:$PATH}" ;; esac; }
+_append() { case ":$PATH:" in *:"$1":*) ;; *) PATH="${PATH:+$PATH:}$1" ;; esac; }
 
-# Android SDK tool dirs (append, only if they exist)
-if [ -d "$HOME/Android/Sdk" ]; then
-  for _dir in \
-    "$HOME/Android/Sdk/emulator" \
-    "$HOME/Android/Sdk/cmdline-tools/latest/bin" \
-    "$HOME/Android/Sdk/platform-tools"; do
-    [ -d "$_dir" ] && _append "$_dir"
-  done
-  unset _dir
-fi
+# User tools. aube is prepended last so its shims (node/npm/pnpm/yarn) win over mise.
+_prepend "$HOME/.local/bin"
+_prepend "${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims"
+_prepend "${XDG_DATA_HOME:-$HOME/.local/share}/aube/shims"
 
-# Deduplicate PATH while preserving order (environment.d may append duplicates
-# when .profile is sourced more than once, e.g. via BASH_ENV).
-_path_dedup() {
-  _pd_new_path=""
-  _pd_old_ifs="$IFS"
-  IFS=':'
-  for _pd_item in $PATH; do
-    case ":$_pd_new_path:" in
-    *:"$_pd_item":*) ;;
-    *) [ -n "$_pd_item" ] && _pd_new_path="${_pd_new_path:+$_pd_new_path:}$_pd_item" ;;
-    esac
-  done
-  IFS="$_pd_old_ifs"
-  PATH="$_pd_new_path"
-  unset _pd_new_path _pd_item _pd_old_ifs
-}
-_path_dedup
-unset _path_dedup
+# Android SDK tool dirs (only if they exist)
+for _dir in "$HOME/Android/Sdk/platform-tools" "$HOME/Android/Sdk/emulator" "$HOME/Android/Sdk/cmdline-tools/latest/bin"; do
+  [ -d "$_dir" ] && _append "$_dir"
+done
+unset _dir
 
 export PATH
-unset _append
+unset -f _prepend _append

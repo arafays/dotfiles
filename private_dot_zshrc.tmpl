@@ -12,13 +12,6 @@ setopt INTERACTIVE_COMMENTS INC_APPEND_HISTORY EXTENDED_HISTORY
 setopt HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS HIST_VERIFY
 setopt HIST_IGNORE_SPACE HIST_FIND_NO_DUPS BANG_HIST
 
-set -a
-for env_file in "${XDG_CONFIG_HOME:-$HOME/.config}"/environment.d/*.conf(N); do
-  [[ -f "$env_file" ]] && source "$env_file"
-done
-set +a
-unset env_file
-
 _cmd_exists() {
   (( ${+commands[$1]} ))
 }
