@@ -54,6 +54,10 @@ if test -d $android_sdk
     test -n "$build_tools"; and fish_add_path -g -a $build_tools
 end
 
+# aube shims are inherited from the session PATH (.profile). Remove them so
+# `aube activate` re-adds them after mise; mise then keeps them in front.
+set -gx PATH (string match -v -- $HOME/.local/share/aube/shims $PATH)
+
 # Let mise choose its paths, including custom shim directories and wrappers.
 if type -q mise
     if status is-interactive
@@ -66,12 +70,6 @@ end
 # aube shims (node/npm/npx/pnpm/yarn). Shim-only, so it's safe for non-interactive shells too.
 if type -q aube
     aube activate fish | source
-    # mise's hooks re-prepend its paths; re-assert aube after them (defined after mise, so runs after it)
-    function __aube_front --on-event fish_prompt --on-event fish_preexec --on-variable PWD
-        set -q AUBE_SHIM_DIR; or return
-        set -gx PATH $AUBE_SHIM_DIR (string match -v -- $AUBE_SHIM_DIR $PATH)
-    end
-    __aube_front
 end
 
 # === INTERACTIVE ===

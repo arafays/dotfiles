@@ -14,24 +14,12 @@ case $- in
 *) return ;;
 esac
 
-# ---- mise ----
-if command -v mise >/dev/null 2>&1; then
-  eval "$(mise activate bash)"
-fi
-
-# ---- aube shims (node/npm/npx/pnpm/yarn): keep them ahead of mise's node ----
-# mise's prompt hook re-prepends its paths, so re-assert aube after it on every prompt.
-_aube_front() {
-  [ -n "$AUBE_SHIM_DIR" ] || return 0
-  local p=":$PATH:"
-  p="${p//:$AUBE_SHIM_DIR:/:}"; p="${p#:}"; p="${p%:}"
-  PATH="$AUBE_SHIM_DIR${p:+:$p}"
-}
-if [ -d "${XDG_DATA_HOME:-$HOME/.local/share}/aube/shims" ]; then
-  export AUBE_SHIM_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/aube/shims"
-  _aube_front
-  PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND;}_aube_front"
-fi
+# ---- mise + aube ----
+# aube shims are inherited from the session PATH (.profile). Remove them so
+# `aube activate` re-adds them after mise; mise then keeps them in front.
+PATH=$(printf %s ":$PATH:" | sed "s#:$HOME/.local/share/aube/shims:#:#g; s#^:##; s#:\$##")
+command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
+command -v aube >/dev/null 2>&1 && eval "$(aube activate bash)"
 
 # ---- directory navigation ----
 if command -v zoxide >/dev/null 2>&1; then

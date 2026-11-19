@@ -308,23 +308,11 @@ _cmd_exists gpg-agent && gpg-agent --daemon >/dev/null 2>&1
 
 
 _init_mise(){
-  if _cmd_exists mise; then
-    eval "$(mise activate zsh)"
-  fi
-  # aube shims (node/npm/npx/pnpm/yarn): keep them ahead of mise's node.
-  # mise's precmd/chpwd hooks re-prepend its paths, so re-assert aube after them.
-  local aube_shims="${XDG_DATA_HOME:-$HOME/.local/share}/aube/shims"
-  if [[ -d $aube_shims ]]; then
-    export AUBE_SHIM_DIR=$aube_shims
-    _aube_front
-    autoload -Uz add-zsh-hook
-    add-zsh-hook precmd _aube_front
-    add-zsh-hook chpwd _aube_front
-  fi
-}
-
-_aube_front(){
-  [[ -n $AUBE_SHIM_DIR ]] && path=($AUBE_SHIM_DIR ${path:#$AUBE_SHIM_DIR})
+  # aube shims are inherited from the session PATH (.profile). Remove them so
+  # `aube activate` re-adds them after mise; mise then keeps them in front.
+  path=(${path:#$HOME/.local/share/aube/shims})
+  _cmd_exists mise && eval "$(mise activate zsh)"
+  _cmd_exists aube && eval "$(aube activate zsh)"
 }
 
 alias ua-drop-caches="sudo paccache -rk3; $aurhelper -Sc --aur --noconfirm"
