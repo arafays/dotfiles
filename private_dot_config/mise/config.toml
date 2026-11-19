@@ -25,6 +25,7 @@ pitchfork = { version = "latest", workflow = "release.yml@refs/heads/main" }
 "npm:firebase-tools" = "latest"
 "cargo:cargo-fframes" = "latest"
 just = "latest"
+bitwarden = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
