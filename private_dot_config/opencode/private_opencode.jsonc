@@ -19,20 +19,11 @@
   ],
   "mcp": {
     "servers": {
-      "markitdown": {
-        "type": "local",
-        "command": ["markitdown-mcp"],
-        "disabled": false,
-      },
       "codegraph": {
         "type": "local",
         "command": ["codegraph", "serve", "--mcp"],
         "disabled": false,
         "codemode": false,
-      },
-      "browser-control": {
-        "type": "local",
-        "command": ["browser-control-mcp"],
       },
       "context7": {
         "type": "remote",

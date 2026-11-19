@@ -11,7 +11,7 @@
     "markdown": "rendered",
     "new_location": "launch",
     "permissions": "autoaccept",
-    "verbosity": "high",
+    "verbosity": "low",
     "tps": true,
     "grouping": "auto",
     "sidebar": "auto"
