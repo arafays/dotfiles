@@ -1,5 +1,6 @@
 # Override pure's binary dirty marker (*) with per-kind file counts.
-# Lives in ~/.config/fish/functions so it shadows /usr/share/fish/vendor_functions.d.
+# Lives in conf.d (loaded last via "zz_") so it is defined at startup and wins over
+# pure's autoloaded functions/_pure_prompt_git_dirty.fish, which fisher owns.
 function _pure_prompt_git_dirty
     set --local porcelain (command git status --porcelain --ignore-submodules 2>/dev/null)
     test -z "$porcelain"; and return
