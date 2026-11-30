@@ -49,10 +49,6 @@ run = "mise upgrade --exclude node --exclude bun --exclude go --exclude java --e
 description = "Manually update development runtimes within their configured version ranges"
 run = "mise upgrade node bun go java rust"
 
-[tasks."update:extensions"]
-description = "Update extensions explicitly"
-run = "echo 'Updating extensions...' && mise run update:extensions:cli && mise run update:extensions:pi"
-
 [tasks."clean:preview"]
 description = "Preview unused mise versions without removing anything"
 run = "mise prune --dry-run"
@@ -69,6 +65,5 @@ run = [
 ]
 
 [tasks.update-daily]
-description = "Update CLI/editor tools and Pi extensions (runtime updates remain manual)"
+description = "Update configured CLI/editor tools (runtime updates remain manual)"
 depends = ["update:tools"]
-run = "mise run update:extensions"

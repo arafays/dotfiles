@@ -85,6 +85,8 @@ window-rule {
     // - Flatpak Firefox (app-id is "org.mozilla.firefox")
     match app-id="firefox$" title="^Picture-in-Picture$"
     match app-id="zen$" title="^Picture-in-Picture$"
+    match app-id="warp-taskbar$"
+    match app-id="Windscribe$"
     open-floating true
 }
 
