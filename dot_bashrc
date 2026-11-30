@@ -8,18 +8,15 @@ export HISTCONTROL=ignoreboth:erasedups
 shopt -s histappend
 shopt -s checkwinsize
 
+# ---- mise + aube ----
+command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
+command -v aube >/dev/null 2>&1 && eval "$(aube activate bash)"
+
 # Bail out early if this is not an interactive shell.
 case $- in
 *i*) ;;
 *) return ;;
 esac
-
-# ---- mise + aube ----
-# aube shims are inherited from the session PATH (.profile). Remove them so
-# `aube activate` re-adds them after mise; mise then keeps them in front.
-PATH=$(printf %s ":$PATH:" | sed "s#:$HOME/.local/share/aube/shims:#:#g; s#^:##; s#:\$##")
-command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
-command -v aube >/dev/null 2>&1 && eval "$(aube activate bash)"
 
 # ---- directory navigation ----
 if command -v zoxide >/dev/null 2>&1; then
