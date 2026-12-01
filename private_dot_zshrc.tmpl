@@ -308,9 +308,6 @@ _cmd_exists gpg-agent && gpg-agent --daemon >/dev/null 2>&1
 
 
 _init_mise(){
-  # aube shims are inherited from the session PATH (.profile). Remove them so
-  # `aube activate` re-adds them after mise; mise then keeps them in front.
-  path=(${path:#$HOME/.local/share/aube/shims})
   _cmd_exists mise && eval "$(mise activate zsh)"
   _cmd_exists aube && eval "$(aube activate zsh)"
 }

@@ -54,21 +54,18 @@ if test -d $android_sdk
     test -n "$build_tools"; and fish_add_path -g -a $build_tools
 end
 
-# aube shims are inherited from the session PATH (.profile). Remove them so
-# `aube activate` re-adds them after mise; mise then keeps them in front.
-# set -gx PATH (string match -v -- $HOME/.local/share/aube/shims $PATH)
-
-# Let mise choose its paths, including custom shim directories and wrappers.
+# Use shims in non-interactive shells and in Cursor/VS Code (`TERM_PROGRAM=vscode`),
+# where full `mise activate fish` opens spurious editor tabs.
 if type -q mise
     if status is-interactive
-        mise activate fish | source
+        if test "$TERM_PROGRAM" = vscode
+            mise activate fish --shims | source
+        else
+            mise activate fish | source
+        end
+        type -q aube; and aube activate fish | source
     else
         mise activate fish --shims | source
-    end
-
-    # aube shims (node/npm/npx/pnpm/yarn). Shim-only, so it's safe for non-interactive shells too.
-    if type -q aube
-        aube activate fish | source
     end
 end
 

@@ -9,8 +9,9 @@ command -v tty >/dev/null 2>&1 && export GPG_TTY="$(tty 2>/dev/null)"
 _prepend() { case ":$PATH:" in *:"$1":*) ;; *) PATH="$1${PATH:+:$PATH}" ;; esac }
 _append() { case ":$PATH:" in *:"$1":*) ;; *) PATH="${PATH:+$PATH:}$1" ;; esac }
 
-# User tools. aube is prepended last so its shims (node/npm/pnpm/yarn) win over mise.
+# User tools and mise shims for login / non-interactive environments.
 _prepend "$HOME/.local/bin"
+[ -d "$HOME/.local/share/mise/shims" ] && _prepend "$HOME/.local/share/mise/shims"
 
 # Android SDK tool dirs (only if they exist)
 for _dir in "$HOME/Android/Sdk/platform-tools" "$HOME/Android/Sdk/emulator" "$HOME/Android/Sdk/cmdline-tools/latest/bin"; do

@@ -20,7 +20,7 @@ biome = { version = "latest", auto_update = true }
 
 "github:dmtrKovalenko/bashka" = { version = "latest", auto_update = true }
 vercel = { version = "latest", allow_builds = ["esbuild"] }
-"npm:cf" = "latest"
+"npm:cf" = { version = "latest", prerelease = true }
 pitchfork = { version = "latest", workflow = "release.yml@refs/heads/main" }
 "npm:firebase-tools" = "latest"
 "cargo:cargo-fframes" = "latest"

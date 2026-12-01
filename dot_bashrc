@@ -1,6 +1,12 @@
 # ~/.bashrc — interactive bash configuration
 # PATH and environment are inherited from the session (environment.d + login shell).
 
+# Bail out early if this is not an interactive shell.
+case $- in
+*i*) ;;
+*) return ;;
+esac
+
 # ---- history ----
 export HISTSIZE=50000
 export HISTFILESIZE=100000
@@ -11,12 +17,6 @@ shopt -s checkwinsize
 # ---- mise + aube ----
 command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 command -v aube >/dev/null 2>&1 && eval "$(aube activate bash)"
-
-# Bail out early if this is not an interactive shell.
-case $- in
-*i*) ;;
-*) return ;;
-esac
 
 # ---- directory navigation ----
 if command -v zoxide >/dev/null 2>&1; then
