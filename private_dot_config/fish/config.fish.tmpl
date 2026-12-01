@@ -102,12 +102,16 @@ function __deferred_init --on-event fish_prompt
     __cached_source herdr "$cache/herdr.completions.fish" herdr completion fish
 
     __cached_source aube "$cache/aube.completions.fish" aube completion fish
+    # mise and aube activation can prepend their own tool directories.
+    set -l aube_data_home "$XDG_DATA_HOME"
+    test -n "$aube_data_home"; or set aube_data_home "$HOME/.local/share"
+    fish_add_path --path --prepend --move "$aube_data_home/aube/bin"
+    __cached_source opencode2 "$cache/opencode2.fish" opencode2 --completions fish
 
     functions -e __deferred_init __cached_source
 end
 
 if status is-interactive
-    __apply_noctalia_fzf_theme
 
     fish_vi_key_bindings
 

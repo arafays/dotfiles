@@ -8,7 +8,7 @@ package_manager = "aube"
 auto = true
 
 [tools]
-aube = "latest"
+aube = { version = "latest", workflow = ["release-plz.yml@refs/heads/main", "release.yml@refs/heads/main"] }
 go = "latest"
 node = "lts"
 rust = "latest"
