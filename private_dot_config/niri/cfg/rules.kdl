@@ -94,16 +94,12 @@ window-rule {
 window-rule {
     match app-id="^Alacritty$"
     match app-id="^com.mitchellh.ghostty$"
+    draw-border-with-background false
     open-maximized-to-edges true
     open-maximized true
     default-column-width { proportion 1.0; }
-    draw-border-with-background false
     border {
         off
-    }
-    background-effect {
-        blur true
-        xray true
     }
 }
 
@@ -121,11 +117,10 @@ window-rule {
     match app-id=r#"^zcode$"#
     match app-id=r#"^cursor$"#
     open-on-output "DP-3"
-    draw-border-with-background true
+    draw-border-with-background false
+    geometry-corner-radius 0
+    clip-to-geometry false
     default-column-width { proportion 0.85556; }
-    background-effect {
-        blur true
-    }
 }
 
 // ────────────── Chat (DP-3, floating) ──────────────
@@ -139,14 +134,10 @@ window-rule {
     open-floating true
 }
 
-// ────────────── Side Monitor Apps (HDMI-A-1) ──────────────
-window-rule {
-    match app-id="^privateinternetaccess$"
-    open-on-output "HDMI-A-1"
-}
 
 // ────────────── Screencast Privacy ──────────────
 window-rule {
+    geometry-corner-radius 0
     match app-id="^Upwork$"
     match app-id="^Bitwarden$"
     match app-id=r#"(?i)^slack$"#
