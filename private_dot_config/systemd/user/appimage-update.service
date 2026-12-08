@@ -1,0 +1,6 @@
+[Unit]
+Description=Delta-update AppImages without their own updater
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/appimage-update

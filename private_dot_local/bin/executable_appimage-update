@@ -1,0 +1,9 @@
+#!/bin/sh
+# Claude Desktop's AppImage has no in-app updater; Cursor updates itself.
+set -u
+tool="$HOME/.local/bin/appimageupdatetool"
+[ -x "$tool" ] || { echo "missing $tool" >&2; exit 1; }
+for app in "$HOME/.local/bin"/claude_desktop-*.AppImage; do
+    [ -x "$app" ] || continue
+    "$tool" -O "$app" || echo "update failed: $app" >&2
+done
