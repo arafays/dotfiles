@@ -5,5 +5,5 @@
     spawn-sh-at-startup "~/.local/bin/niri-float-popups"
     spawn-sh-at-startup "gsettings set org.gnome.desktop.interface color-scheme prefer-dark"
     
-    // Open terminal on portrait monitor (focus left, spawn, focus back)
-    spawn-sh-at-startup "niri msg action focus-monitor-left || true; alacritty &"
+    // Open Herdr on portrait monitor (focus left, spawn, focus back)
+    spawn-sh-at-startup "niri msg action focus-monitor-left || true; ~/.local/bin/herdr-app &"

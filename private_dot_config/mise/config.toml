@@ -21,8 +21,6 @@ usage = "latest"
 
 
 cloudflared = "latest"
-
-"npm:@opencode-ai/browser-control" = { version = "latest", minimum_release_age = "0s" }
 "npm:tripo-cli" = "0.7.2"
 
 [tasks]

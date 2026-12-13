@@ -12,7 +12,8 @@
     "sidebar": "auto",
     "scrollbar": true,
     "thinking": "show",
-    "permissions": "autoaccept"
+    "permissions": "autoaccept",
+    "verbosity": "medium"
   },
   "animations": true,
   "tabs": {

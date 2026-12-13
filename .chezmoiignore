@@ -1,6 +1,7 @@
-# OpenCode agents files
+# OpenCode & Antigravity workspace files
 .skills/
 .opencode/
+.agents/
 
 # Agent configuration
 ./AGENTS.md
