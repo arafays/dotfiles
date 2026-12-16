@@ -21,3 +21,7 @@ unset _dir
 
 export PATH
 unset -f _prepend _append
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/arafays/.local/bin:$PATH"

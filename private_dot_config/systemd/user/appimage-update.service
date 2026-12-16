@@ -1,5 +1,5 @@
 [Unit]
-Description=Delta-update AppImages without their own updater
+Description=Update installed AppImages
 
 [Service]
 Type=oneshot

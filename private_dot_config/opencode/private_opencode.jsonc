@@ -43,6 +43,18 @@
         "oauth": false,
         "disabled": true,
       },
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/arafays/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/home/arafays",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      },
     },
   },
   "lsp": true,

@@ -33,3 +33,7 @@ set -o vi
 stty -ixon 2>/dev/null
 
 command -v tty >/dev/null 2>&1 && export GPG_TTY="$(tty 2>/dev/null)"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/arafays/.local/bin:$PATH"

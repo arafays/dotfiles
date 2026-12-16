@@ -1,9 +1,25 @@
 #!/bin/sh
-# Claude Desktop's AppImage has no in-app updater; Cursor updates itself.
+# Delta-update all installed AppImages that embed AppImageUpdate info.
 set -u
+
 tool="$HOME/.local/bin/appimageupdatetool"
-[ -x "$tool" ] || { echo "missing $tool" >&2; exit 1; }
-for app in "$HOME/.local/bin"/claude_desktop-*.AppImage; do
-    [ -x "$app" ] || continue
-    "$tool" -O "$app" || echo "update failed: $app" >&2
+if [ ! -x "$tool" ]; then
+    command -v curl >/dev/null || { echo "missing curl to fetch appimageupdatetool" >&2; exit 1; }
+    mkdir -p "$HOME/.local/bin"
+    curl -fsSL -o "$tool" \
+        https://github.com/AppImage/AppImageUpdate/releases/download/continuous/appimageupdatetool-x86_64.AppImage || exit 1
+    chmod +x "$tool"
+fi
+
+# Fallback when FUSE is unavailable (e.g. minimal environments)
+if ! command -v fusermount >/dev/null 2>&1 && ! command -v fusermount3 >/dev/null 2>&1; then
+    export APPIMAGE_EXTRACT_AND_RUN=1
+fi
+
+for dir in "$HOME/.local/bin" "$HOME/Applications"; do
+    [ -d "$dir" ] || continue
+    for app in "$dir"/*.AppImage "$dir"/*.appimage; do
+        [ -x "$app" ] || continue
+        "$tool" -O "$app" || echo "skipped/failed: $app" >&2
+    done
 done
